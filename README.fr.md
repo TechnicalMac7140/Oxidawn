@@ -13,9 +13,11 @@ shell.
 - Il affiche la carte mémoire sur le port série.
 - Il réserve 1 Mio de RAM pour un petit tas et lance un test `Vec` (la somme
   de 1 à 1000 vaut 499500).
+- Le timer PIT envoie 100 interruptions par seconde. Entre deux événements,
+  le processeur dort (`hlt`) au lieu de tourner en boucle.
 - Il lit le clavier PS/2 : lettres, Maj, espace, Entrée et Retour arrière.
   Chaque caractère tapé s'affiche à l'écran et sur le port série.
-- Il lance un petit shell avec quatre commandes :
+- Il lance un petit shell avec cinq commandes :
 
   | Commande | Action |
   | --- | --- |
@@ -23,6 +25,7 @@ shell.
   | `efface` | efface l'écran |
   | `memoire` | affiche la RAM utilisable et le nombre de zones libres |
   | `echo <texte>` | réaffiche le texte donné |
+  | `temps` | affiche les secondes et les ticks du timer depuis le démarrage |
 
 ## Prérequis
 
@@ -74,13 +77,15 @@ cargo run -- --headless
 - [x] Clavier
 - [x] Gestion de la mémoire
 - [x] Petit shell
+- [x] Timer et interruptions
 
 ## Limites
 
 - Démarre en mode BIOS seulement (pas d'UEFI), testé uniquement dans QEMU,
   pas sur un vrai ordinateur.
-- Un seul processeur, pas de timer ni d'interruptions : le noyau interroge le
-  clavier en boucle.
+- Un seul processeur. Le timer compte seulement les ticks : pas de
+  multitâche ni de préemption. Le clavier est encore interrogé, à chaque fois
+  que le timer réveille le processeur.
 - Pas de système de fichiers, pas de processus, pas de réseau.
 - Les noms de commandes et les messages sont en français.
 - Clavier : disposition américaine seulement, pas de Verrouillage majuscules,

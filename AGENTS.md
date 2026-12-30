@@ -42,6 +42,8 @@ QEMU.
   - `src/screen.rs` : écriture sur l'écran graphique (framebuffer).
   - `src/keyboard.rs` : lecture du clavier PS/2 (touches tapées).
   - `src/memory.rs` : carte mémoire et tas (allocateur).
-  - `src/shell.rs` : shell (ligne de commande : aide, efface, memoire).
+  - `src/shell.rs` : shell (ligne de commande : aide, efface, memoire, echo,
+    temps).
+  - `src/timer.rs` : timer PIT (100 Hz) et interruptions (PIC, IDT).
 - `src/main.rs` (racine) : lanceur qui démarre QEMU.
 - `build.rs` : crée l'image disque amorçable avec le crate `bootloader`.

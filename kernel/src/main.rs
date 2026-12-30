@@ -3,6 +3,7 @@
 #![no_std] // pas de bibliothèque standard : on est sur du matériel nu
 #![no_main] // pas de main Rust : le chargeur d'amorçage appelle kernel_main
 #![feature(alloc_error_handler)] // gestion d'une allocation ratée (nightly)
+#![feature(abi_x86_interrupt)] // fonctions appelées par une interruption (nightly)
 
 extern crate alloc; // la caisse `alloc` (Vec, String...) sans le système
 
@@ -18,6 +19,7 @@ mod memory;
 mod screen;
 mod serial;
 mod shell;
+mod timer;
 
 // Configuration du chargeur : on lui demande de rendre toute la RAM
 // accessible (adresses physiques + décalage), pour pouvoir utiliser le tas.
@@ -66,6 +68,9 @@ fn kernel_main(boot_info: &'static mut BootInfo) -> ! {
         }
     }
 
+    // 2d. Timer : 100 interruptions par seconde, en plus du clavier.
+    timer::init(&mut serial);
+
     // 3. Shell : une ligne sous "Bonjour", le port série part dans le shell.
     let mut shell = shell::Shell::new(
         serial,
@@ -74,12 +79,15 @@ fn kernel_main(boot_info: &'static mut BootInfo) -> ! {
         ORIGIN + LINE_HEIGHT,
     );
 
-    // 4. Boucle principale : chaque touche est passée au shell.
+    // 4. Boucle principale : on lit les touches en attente, puis le
+    //    processeur dort (`hlt`) jusqu'à la prochaine interruption (timer).
     loop {
-        let Some(ch) = keyboard.poll() else {
-            continue; // pas de nouvelle touche
-        };
-        shell.handle_key(ch, boot_info.framebuffer.as_mut());
+        while let Some(ch) = keyboard.poll() {
+            shell.handle_key(ch, boot_info.framebuffer.as_mut());
+        }
+        // unsafe : `hlt` endort le processeur ; il repart à la prochaine
+        // interruption (le timer, 100 fois par seconde).
+        unsafe { core::arch::asm!("hlt", options(nomem, nostack)) };
     }
 }
 

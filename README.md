@@ -12,9 +12,11 @@ computer works, from the first printed character to a tiny shell.
 - It prints the memory map on the serial port.
 - It sets 1 MiB of RAM aside as a heap and runs a small `Vec` test
   (the sum of 1 to 1000 equals 499500).
+- The PIT timer sends 100 interruptions per second. Between events the CPU
+  sleeps (`hlt`) instead of spinning in a loop.
 - It reads the PS/2 keyboard: letters, Shift, space, Enter and Backspace.
   Each typed character is shown on the screen and on the serial port.
-- It starts a small shell with four commands:
+- It starts a small shell with five commands:
 
   | Command | Action |
   | --- | --- |
@@ -22,6 +24,7 @@ computer works, from the first printed character to a tiny shell.
   | `efface` | clears the screen |
   | `memoire` | prints usable RAM and the number of free zones |
   | `echo <text>` | prints the text again |
+  | `temps` | prints seconds and timer ticks since boot |
 
 ## Requirements
 
@@ -74,13 +77,14 @@ cargo run -- --headless
 - [x] Keyboard
 - [x] Memory management
 - [x] Small shell
+- [x] Timer and interrupts
 
 ## Limits
 
 - Boots in BIOS mode only (no UEFI), tested in QEMU only, not on real
   hardware.
-- Single CPU, no timer and no interrupts: the kernel polls the keyboard in a
-  loop.
+- Single CPU. The timer only counts ticks: no multitasking and no
+  preemption. The keyboard is still polled, each time the timer wakes the CPU.
 - No filesystem, no process, no network.
 - Command names and messages are in French.
 - Keyboard: only US layout, no Caps Lock, no accents, no arrow keys and no
