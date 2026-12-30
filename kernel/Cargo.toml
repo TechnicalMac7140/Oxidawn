@@ -10,3 +10,5 @@ bootloader_api = "0.11.17"
 x86_64 = "0.15.2"
 # Police de caractères 8x8 pour écrire sur l'écran graphique (sans std).
 font8x8 = { version = "0.3", default-features = false, features = ["unicode"] }
+# Allocateur simple pour le tas (sans std).
+linked_list_allocator = "0.10"

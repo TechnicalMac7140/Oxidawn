@@ -5,7 +5,8 @@ comment fonctionne un ordinateur, du premier octet affiché jusqu'au shell.
 
 Le noyau démarre dans QEMU, affiche « Bonjour » à l'écran, l'envoie aussi
 sur le port série, puis recopie les touches tapées. Il affiche la carte
-mémoire sur le port série.
+mémoire sur le port série et réserve 1 Mio de RAM pour un petit tas
+(allocation d'un `Vec` de test).
 
 ## Prérequis (macOS)
 
@@ -42,7 +43,7 @@ cargo run -- --headless
 | `kernel/src/screen.rs` | Écriture sur l'écran graphique (framebuffer) |
 | `kernel/src/serial.rs` | Port série COM1 (0x3F8) |
 | `kernel/src/keyboard.rs` | Lecture du clavier PS/2 |
-| `kernel/src/memory.rs` | Affichage de la carte mémoire |
+| `kernel/src/memory.rs` | Carte mémoire et tas (allocateur) |
 | `build.rs` | Crée l'image disque amorçable BIOS |
 | `src/main.rs` | Lance QEMU avec cette image |
 
@@ -50,7 +51,7 @@ cargo run -- --headless
 
 - [x] Noyau qui démarre et affiche « Bonjour »
 - [x] Clavier
-- [ ] Gestion de la mémoire
+- [x] Gestion de la mémoire
 - [ ] Petit shell
 
 ## Contribuer
