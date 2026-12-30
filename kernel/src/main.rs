@@ -1,5 +1,5 @@
-//! Petit noyau x86_64 : affiche "Bonjour", recopie les touches tapées,
-//! montre la carte mémoire et utilise un petit tas.
+//! Petit noyau x86_64 : affiche "Bonjour", montre la carte mémoire,
+//! prépare un petit tas, puis lance un shell piloté au clavier.
 #![no_std] // pas de bibliothèque standard : on est sur du matériel nu
 #![no_main] // pas de main Rust : le chargeur d'amorçage appelle kernel_main
 #![feature(alloc_error_handler)] // gestion d'une allocation ratée (nightly)
@@ -11,12 +11,13 @@ use bootloader_api::{BootInfo, BootloaderConfig, entry_point};
 use core::alloc::Layout;
 use core::fmt::Write;
 use core::panic::PanicInfo;
-use screen::{LINE_HEIGHT, ORIGIN, SCALE};
+use screen::{LINE_HEIGHT, ORIGIN};
 
 mod keyboard;
 mod memory;
 mod screen;
 mod serial;
+mod shell;
 
 // Configuration du chargeur : on lui demande de rendre toute la RAM
 // accessible (adresses physiques + décalage), pour pouvoir utiliser le tas.
@@ -65,43 +66,20 @@ fn kernel_main(boot_info: &'static mut BootInfo) -> ! {
         }
     }
 
-    let _ = writeln!(serial, "Tape au clavier dans la fenêtre QEMU.");
+    // 3. Shell : une ligne sous "Bonjour", le port série part dans le shell.
+    let mut shell = shell::Shell::new(
+        serial,
+        &boot_info.memory_regions,
+        boot_info.framebuffer.as_mut(),
+        ORIGIN + LINE_HEIGHT,
+    );
 
-    // Position d'écriture de la saisie, une ligne sous "Bonjour".
-    let mut pen_x = ORIGIN;
-    let mut pen_y = ORIGIN + LINE_HEIGHT;
-
-    // 3. Boucle principale : on lit le clavier et on recopie chaque caractère.
+    // 4. Boucle principale : chaque touche est passée au shell.
     loop {
         let Some(ch) = keyboard.poll() else {
             continue; // pas de nouvelle touche
         };
-
-        // Écho dans le terminal, par le port série.
-        let _ = write!(serial, "{ch}");
-
-        // Écho sur l'écran graphique, si présent.
-        let Some(framebuffer) = boot_info.framebuffer.as_mut() else {
-            continue;
-        };
-        match ch {
-            '\n' => {
-                // Retour à la ligne : on revient au début de la ligne suivante.
-                pen_x = ORIGIN;
-                pen_y += LINE_HEIGHT;
-            }
-            '\x08' => {
-                // Retour arrière : on efface le caractère précédent (un espace).
-                if pen_x >= ORIGIN + 8 * SCALE {
-                    pen_x -= 8 * SCALE;
-                    screen::draw_char(framebuffer, pen_x, pen_y, ' ');
-                }
-            }
-            _ => {
-                screen::draw_char(framebuffer, pen_x, pen_y, ch);
-                pen_x += 8 * SCALE;
-            }
-        }
+        shell.handle_key(ch, boot_info.framebuffer.as_mut());
     }
 }
 

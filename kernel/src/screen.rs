@@ -18,7 +18,7 @@ pub fn draw_text(framebuffer: &mut FrameBuffer, text: &str) {
 }
 
 /// Remplit tout l'écran en noir.
-fn clear(framebuffer: &mut FrameBuffer) {
+pub fn clear(framebuffer: &mut FrameBuffer) {
     let info = framebuffer.info();
     if !matches!(info.pixel_format, PixelFormat::Rgb | PixelFormat::Bgr) {
         return; // format inconnu : on n'écrit rien (le port série suffit)
