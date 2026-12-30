@@ -29,11 +29,12 @@ le terminal par le port série. Tape au clavier dans la fenêtre QEMU : chaque
 touche s'affiche à l'écran et dans le terminal. Ferme QEMU (ou `Ctrl+C`)
 pour arrêter.
 
-Le shell propose trois commandes :
+Le shell propose quatre commandes :
 
 - `aide` : liste les commandes ;
 - `efface` : efface l'écran ;
-- `memoire` : affiche la RAM utilisable et le nombre de zones libres.
+- `memoire` : affiche la RAM utilisable et le nombre de zones libres ;
+- `echo <texte>` : réaffiche le texte donné.
 
 Sans fenêtre (tout dans le terminal) :
 

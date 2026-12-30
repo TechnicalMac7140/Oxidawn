@@ -1,6 +1,6 @@
 //! Petit shell : on tape une commande, le noyau la lit et répond.
 //!
-//! Commandes : `aide`, `efface`, `memoire`.
+//! Commandes : `aide`, `efface`, `memoire`, `echo <texte>`.
 //! La ligne tapée est gardée dans une `String` : elle vit dans le tas.
 
 use crate::screen::{self, LINE_HEIGHT, ORIGIN, SCALE};
@@ -83,11 +83,16 @@ impl Shell {
         }
     }
 
-    /// Exécute une commande (déjà nettoyée des espaces du début et de la fin).
+    /// Exécute une commande : le premier mot est le nom, le reste est l'argument.
     fn run(&mut self, command: &str, mut fb: Option<&mut FrameBuffer>) {
-        match command {
+        let (name, argument) = match command.split_once(' ') {
+            Some((name, rest)) => (name, rest.trim()),
+            None => (command, ""),
+        };
+
+        match name {
             "" => {} // ligne vide : rien à faire
-            "aide" => self.say(fb.as_deref_mut(), "Commandes : aide, efface, memoire"),
+            "aide" => self.say(fb.as_deref_mut(), "Commandes : aide, efface, memoire, echo <texte>"),
             "efface" => {
                 if let Some(f) = fb.as_deref_mut() {
                     screen::clear(f);
@@ -104,6 +109,7 @@ impl Shell {
                 );
                 self.say(fb.as_deref_mut(), &message);
             }
+            "echo" => self.say(fb.as_deref_mut(), argument),
             _ => self.say(fb.as_deref_mut(), "Commande inconnue : tape aide."),
         }
     }

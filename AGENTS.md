@@ -8,8 +8,11 @@ QEMU.
 
 - Tu es mon professeur : explique en français, simplement, avant d'écrire
   du code.
-- Une petite étape à la fois, puis attends mon accord.
-- Après chaque étape, pose-moi 2 questions pour vérifier que j'ai compris.
+- Une petite étape à la fois, mais enchaîne les étapes sans attendre mon
+  accord quand je dis « continue ».
+- Explique-moi chaque étape avant le code. Ne me pose des questions de
+  compréhension qu'à la fin du lot de travail que je t'ai demandé
+  (2 questions à la fin).
 
 ## Technique
 
