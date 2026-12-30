@@ -9,6 +9,7 @@ use core::panic::PanicInfo;
 use screen::{LINE_HEIGHT, ORIGIN, SCALE};
 
 mod keyboard;
+mod memory;
 mod screen;
 mod serial;
 
@@ -26,6 +27,10 @@ fn kernel_main(boot_info: &'static mut BootInfo) -> ! {
 
     // 2. Port série : le même message, lisible dans le terminal.
     let _ = writeln!(serial, "Bonjour");
+
+    // 2b. Carte mémoire : quelles zones de RAM sont libres ?
+    memory::print_map(&boot_info.memory_regions, &mut serial);
+
     let _ = writeln!(serial, "Tape au clavier dans la fenêtre QEMU.");
 
     // Position d'écriture de la saisie, une ligne sous "Bonjour".

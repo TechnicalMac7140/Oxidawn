@@ -38,5 +38,6 @@ QEMU.
   - `src/serial.rs` : le port série COM1 (0x3F8).
   - `src/screen.rs` : écriture sur l'écran graphique (framebuffer).
   - `src/keyboard.rs` : lecture du clavier PS/2 (touches tapées).
+  - `src/memory.rs` : affichage de la carte mémoire.
 - `src/main.rs` (racine) : lanceur qui démarre QEMU.
 - `build.rs` : crée l'image disque amorçable avec le crate `bootloader`.

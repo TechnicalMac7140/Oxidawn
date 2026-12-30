@@ -3,8 +3,9 @@
 Un petit système d'exploitation en Rust pour x86_64, écrit pour comprendre
 comment fonctionne un ordinateur, du premier octet affiché jusqu'au shell.
 
-Le noyau démarre dans QEMU, affiche « Bonjour » à l'écran et l'envoie aussi
-sur le port série.
+Le noyau démarre dans QEMU, affiche « Bonjour » à l'écran, l'envoie aussi
+sur le port série, puis recopie les touches tapées. Il affiche la carte
+mémoire sur le port série.
 
 ## Prérequis (macOS)
 
@@ -41,6 +42,7 @@ cargo run -- --headless
 | `kernel/src/screen.rs` | Écriture sur l'écran graphique (framebuffer) |
 | `kernel/src/serial.rs` | Port série COM1 (0x3F8) |
 | `kernel/src/keyboard.rs` | Lecture du clavier PS/2 |
+| `kernel/src/memory.rs` | Affichage de la carte mémoire |
 | `build.rs` | Crée l'image disque amorçable BIOS |
 | `src/main.rs` | Lance QEMU avec cette image |
 
