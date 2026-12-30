@@ -23,7 +23,9 @@ cargo run
 ```
 
 QEMU ouvre une fenêtre et affiche « Bonjour ». La même ligne s'affiche dans
-le terminal par le port série. Ferme QEMU (ou `Ctrl+C`) pour arrêter.
+le terminal par le port série. Tape au clavier dans la fenêtre QEMU : chaque
+touche s'affiche à l'écran et dans le terminal. Ferme QEMU (ou `Ctrl+C`)
+pour arrêter.
 
 Sans fenêtre (tout dans le terminal) :
 
@@ -38,13 +40,14 @@ cargo run -- --headless
 | `kernel/src/main.rs` | Point d'entrée du noyau, message « Bonjour » |
 | `kernel/src/screen.rs` | Écriture sur l'écran graphique (framebuffer) |
 | `kernel/src/serial.rs` | Port série COM1 (0x3F8) |
+| `kernel/src/keyboard.rs` | Lecture du clavier PS/2 |
 | `build.rs` | Crée l'image disque amorçable BIOS |
 | `src/main.rs` | Lance QEMU avec cette image |
 
 ## Feuille de route
 
 - [x] Noyau qui démarre et affiche « Bonjour »
-- [ ] Clavier
+- [x] Clavier
 - [ ] Gestion de la mémoire
 - [ ] Petit shell
 
