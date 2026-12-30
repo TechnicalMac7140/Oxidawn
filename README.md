@@ -1,71 +1,99 @@
 # mon-noyau
 
-Un petit système d'exploitation en Rust pour x86_64, écrit pour comprendre
-comment fonctionne un ordinateur, du premier octet affiché jusqu'au shell.
+A small x86_64 operating system written in Rust, made for learning how a
+computer works, from the first printed character to a tiny shell.
 
-Le noyau démarre dans QEMU, affiche « Bonjour » à l'écran, l'envoie aussi
-sur le port série. Il affiche la carte mémoire sur le port série, réserve
-1 Mio de RAM pour un petit tas (allocation d'un `Vec` de test), puis lance
-un petit shell.
+[Version française](README.fr.md)
 
-## Prérequis (macOS)
+## What works
 
-- [rustup](https://rustup.rs) (`brew install rustup`)
-- [QEMU](https://www.qemu.org) (`brew install qemu`)
-- Le dépot épingle la chaîne `nightly` dans `rust-toolchain.toml` avec les
-  composants `llvm-tools`, `rustfmt`, `rust-src` et la cible
-  `x86_64-unknown-none`. `rustup` les installe au premier lancement.
+- The kernel boots in QEMU (BIOS mode) and shows `Bonjour` on the screen
+  and on the serial port (COM1).
+- It prints the memory map on the serial port.
+- It sets 1 MiB of RAM aside as a heap and runs a small `Vec` test
+  (the sum of 1 to 1000 equals 499500).
+- It reads the PS/2 keyboard: letters, Shift, space, Enter and Backspace.
+  Each typed character is shown on the screen and on the serial port.
+- It starts a small shell with four commands:
 
-## Lancer
+  | Command | Action |
+  | --- | --- |
+  | `aide` | lists the commands |
+  | `efface` | clears the screen |
+  | `memoire` | prints usable RAM and the number of free zones |
+  | `echo <text>` | prints the text again |
 
-Une seule commande, depuis la racine du dépot :
+## Requirements
+
+- [rustup](https://rustup.rs)
+- [QEMU](https://www.qemu.org) (`qemu-system-x86_64`)
+
+On macOS: `brew install rustup qemu`. On Linux, use your package manager
+(for example `apt install qemu-system-x86`).
+
+The toolchain is pinned in `rust-toolchain.toml`: it uses the Rust
+`nightly` channel with the `llvm-tools`, `rustfmt` and `rust-src`
+components and the `x86_64-unknown-none` target. `rustup` installs them on
+the first run.
+
+## Run
+
+One command, from the repository root:
 
 ```sh
 cargo run
 ```
 
-QEMU ouvre une fenêtre et affiche « Bonjour ». La même ligne s'affiche dans
-le terminal par le port série. Tape au clavier dans la fenêtre QEMU : chaque
-touche s'affiche à l'écran et dans le terminal. Ferme QEMU (ou `Ctrl+C`)
-pour arrêter.
+QEMU opens a window and shows `Bonjour`. The same line appears in the
+terminal through the serial port. Type on the keyboard in the QEMU window:
+each key is shown on the screen and in the terminal. Close QEMU (or press
+`Ctrl+C`) to stop.
 
-Le shell propose quatre commandes :
-
-- `aide` : liste les commandes ;
-- `efface` : efface l'écran ;
-- `memoire` : affiche la RAM utilisable et le nombre de zones libres ;
-- `echo <texte>` : réaffiche le texte donné.
-
-Sans fenêtre (tout dans le terminal) :
+Without a window (everything in the terminal):
 
 ```sh
 cargo run -- --headless
 ```
 
-## Structure
+## Project layout
 
-| Chemin | Rôle |
+| Path | Role |
 | --- | --- |
-| `kernel/src/main.rs` | Point d'entrée du noyau, démarrage et boucle clavier |
-| `kernel/src/screen.rs` | Écriture sur l'écran graphique (framebuffer) |
-| `kernel/src/serial.rs` | Port série COM1 (0x3F8) |
-| `kernel/src/keyboard.rs` | Lecture du clavier PS/2 |
-| `kernel/src/memory.rs` | Carte mémoire et tas (allocateur) |
-| `kernel/src/shell.rs` | Shell : ligne de commande et commandes |
-| `build.rs` | Crée l'image disque amorçable BIOS |
-| `src/main.rs` | Lance QEMU avec cette image |
+| `kernel/src/main.rs` | Kernel entry point, boot sequence and keyboard loop |
+| `kernel/src/screen.rs` | Drawing on the graphical screen (framebuffer) |
+| `kernel/src/serial.rs` | Serial port COM1 (0x3F8) |
+| `kernel/src/keyboard.rs` | PS/2 keyboard polling |
+| `kernel/src/memory.rs` | Memory map and heap (allocator) |
+| `kernel/src/shell.rs` | Shell: command line and commands |
+| `build.rs` | Builds the BIOS boot disk image |
+| `src/main.rs` | Starts QEMU with that image |
 
-## Feuille de route
+## Roadmap
 
-- [x] Noyau qui démarre et affiche « Bonjour »
-- [x] Clavier
-- [x] Gestion de la mémoire
-- [x] Petit shell
+- [x] Kernel that boots and shows `Bonjour`
+- [x] Keyboard
+- [x] Memory management
+- [x] Small shell
 
-## Contribuer
+## Limits
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+- Boots in BIOS mode only (no UEFI), tested in QEMU only, not on real
+  hardware.
+- Single CPU, no timer and no interrupts: the kernel polls the keyboard in a
+  loop.
+- No filesystem, no process, no network.
+- Command names and messages are in French.
+- Keyboard: only US layout, no Caps Lock, no accents, no arrow keys and no
+  command history.
+- The shell line has no fixed limit (it grows in the heap), but the screen
+  only scrolls by clearing itself when it is full.
+- `memoire` shows the free RAM seen at boot; it does not track allocations
+  made after boot.
 
-## Licence
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
 
 [MIT](LICENSE)

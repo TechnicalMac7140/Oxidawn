@@ -1,32 +1,31 @@
-# Contribuer
+# Contributing
 
-Merci de vouloir aider ! Ce projet est un outil d'apprentissage : la clarté
-passe avant la vitesse.
+Thank you for helping! This project is a learning tool: clarity comes
+before speed.
 
-## Mettre en place
+## Setup
 
-1. Installe rustup et QEMU (voir le README).
-2. Clone le dépôt.
-3. Lance `cargo run` : QEMU doit afficher « Bonjour » et le terminal doit
-   montrer la ligne `Bonjour` venue du port série.
+1. Install rustup and QEMU (see the README).
+2. Clone the repository.
+3. Run `cargo run`: QEMU must show `Bonjour` and the terminal must show the
+   `Bonjour` line from the serial port.
 
-## Règles
+## Rules
 
-- Explique en français, simplement, avant d'ajouter du code.
-- Une petite étape à la fois.
-- Code court et commenté.
-- Aucun bloc `unsafe` sans commentaire qui explique pourquoi il est sûr et
-  ce qu'il fait.
-- Envoie les messages sur le port série pour pouvoir vérifier le résultat
-  dans le terminal.
-- Ne dis jamais que ça marche sans l'avoir lancé dans QEMU.
-- N'écris rien sur un vrai disque ni sur une clé USB : les tests se font
-  uniquement dans QEMU.
-- Fais un commit Git après chaque étape réussie.
+- Write clearly and simply before adding code.
+- One small step at a time.
+- Keep code short and commented.
+- No `unsafe` block without a comment that explains why it is safe and what
+  it does.
+- Send messages to the serial port too, so the result can be checked in the
+  terminal.
+- Never say it works without running it in QEMU.
+- Never write to a real disk or a USB stick: tests run only in QEMU.
+- Make a Git commit after each successful step.
 
-## Proposer une modification
+## Propose a change
 
-1. Crée une branche : `git switch -c ma-modification`.
-2. Fais ta modification et vérifie-la avec `cargo run`.
-3. Écris un message de commit court qui dit pourquoi.
-4. Ouvre une pull request.
+1. Create a branch: `git switch -c my-change`.
+2. Make your change and check it with `cargo run`.
+3. Write a short commit message that says why.
+4. Open a pull request and tell us how you tested it in QEMU.
