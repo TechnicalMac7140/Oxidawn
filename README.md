@@ -1,4 +1,4 @@
-# mon-noyau
+# Oxidawn
 
 A small x86_64 operating system written in Rust, made for learning how a
 computer works, from the first printed character to a tiny shell.
