@@ -1,7 +1,7 @@
 //! Écriture de texte sur l'écran graphique (framebuffer) fourni par le BIOS.
 
 use bootloader_api::info::{FrameBuffer, PixelFormat};
-use font8x8::{BASIC_FONTS, UnicodeFonts};
+use font8x8::{BASIC_FONTS, LATIN_FONTS, UnicodeFonts};
 
 pub const SCALE: usize = 4; // chaque pixel de la police devient 4x4 pixels
 pub const ORIGIN: usize = 40; // marge en haut à gauche
@@ -40,7 +40,12 @@ pub fn draw_char(framebuffer: &mut FrameBuffer, x: usize, y: usize, ch: char) {
     }
 
     let buffer = framebuffer.buffer_mut();
-    let glyph = BASIC_FONTS.get(ch).unwrap_or([0; 8]);
+    // BASIC_FONTS : lettres et chiffres usuels ; LATIN_FONTS : lettres
+    // accentuées (é, è, ç, à, ù...). Sinon le caractère reste vide.
+    let glyph = BASIC_FONTS
+        .get(ch)
+        .or_else(|| LATIN_FONTS.get(ch))
+        .unwrap_or([0; 8]);
     for (row, bits) in glyph.iter().enumerate() {
         for col in 0..8 {
             // Un bit à 1 = pixel allumé (blanc). Sinon on écrit du noir.

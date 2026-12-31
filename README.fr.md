@@ -15,8 +15,11 @@ shell.
   de 1 à 1000 vaut 499500).
 - Le timer PIT envoie 100 interruptions par seconde. Entre deux événements,
   le processeur dort (`hlt`) au lieu de tourner en boucle.
-- Il lit le clavier PS/2 : lettres, Maj, espace, Entrée et Retour arrière.
-  Chaque caractère tapé s'affiche à l'écran et sur le port série.
+- Le clavier PS/2 fonctionne par interruptions (IRQ1, interruption 33) :
+  chaque touche réveille le processeur et son code attend dans une petite
+  file. Disposition AZERTY française (lettres, accents, Maj, espace, Entrée
+  et Retour arrière). Chaque caractère tapé s'affiche à l'écran et sur le
+  port série.
 - Il lance un petit shell avec cinq commandes :
 
   | Commande | Action |
@@ -62,10 +65,11 @@ cargo run -- --headless
 
 | Chemin | Rôle |
 | --- | --- |
-| `kernel/src/main.rs` | Point d'entrée du noyau, démarrage et boucle clavier |
+| `kernel/src/main.rs` | Point d'entrée du noyau, démarrage et boucle principale |
 | `kernel/src/screen.rs` | Écriture sur l'écran graphique (framebuffer) |
 | `kernel/src/serial.rs` | Port série COM1 (0x3F8) |
-| `kernel/src/keyboard.rs` | Lecture du clavier PS/2 |
+| `kernel/src/keyboard.rs` | Clavier PS/2 : gestionnaire d'interruption, file et AZERTY |
+| `kernel/src/timer.rs` | Timer PIT (100 Hz), PIC et IDT (interruptions 32 et 33) |
 | `kernel/src/memory.rs` | Carte mémoire et tas (allocateur) |
 | `kernel/src/shell.rs` | Shell : ligne de commande et commandes |
 | `build.rs` | Crée l'image disque amorçable BIOS |
@@ -84,12 +88,13 @@ cargo run -- --headless
 - Démarre en mode BIOS seulement (pas d'UEFI), testé uniquement dans QEMU,
   pas sur un vrai ordinateur.
 - Un seul processeur. Le timer compte seulement les ticks : pas de
-  multitâche ni de préemption. Le clavier est encore interrogé, à chaque fois
-  que le timer réveille le processeur.
+  multitâche ni de préemption. Le clavier interrompt aussi (IRQ1) pour
+  réveiller le processeur ; un code touche attend dans une file de 64 cases.
 - Pas de système de fichiers, pas de processus, pas de réseau.
 - Les noms de commandes et les messages sont en français.
-- Clavier : disposition américaine seulement, pas de Verrouillage majuscules,
-  pas d'accents, pas de flèches, pas d'historique des commandes.
+- Clavier : disposition AZERTY française seulement (positions PC), pas de
+  Verrouillage majuscules, pas de touches mortes (`^` et `¨` donnent le
+  caractère simple), pas de flèches, pas d'historique des commandes.
 - La ligne du shell n'a pas de limite fixe (elle grandit dans le tas), mais
   l'écran défile seulement en s'effaçant quand il est plein.
 - `memoire` montre la RAM libre vue au démarrage ; elle ne suit pas les

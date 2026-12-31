@@ -86,7 +86,7 @@ fn kernel_main(boot_info: &'static mut BootInfo) -> ! {
             shell.handle_key(ch, boot_info.framebuffer.as_mut());
         }
         // unsafe : `hlt` endort le processeur ; il repart à la prochaine
-        // interruption (le timer, 100 fois par seconde).
+        // interruption (timer 100 fois par seconde, ou clavier).
         unsafe { core::arch::asm!("hlt", options(nomem, nostack)) };
     }
 }

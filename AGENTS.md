@@ -40,10 +40,11 @@ QEMU.
   - `src/main.rs` : point d'entrée, écran et port série.
   - `src/serial.rs` : le port série COM1 (0x3F8).
   - `src/screen.rs` : écriture sur l'écran graphique (framebuffer).
-  - `src/keyboard.rs` : lecture du clavier PS/2 (touches tapées).
+  - `src/keyboard.rs` : clavier PS/2 par interruptions (IRQ1) et disposition
+    AZERTY.
   - `src/memory.rs` : carte mémoire et tas (allocateur).
   - `src/shell.rs` : shell (ligne de commande : aide, efface, memoire, echo,
     temps).
-  - `src/timer.rs` : timer PIT (100 Hz) et interruptions (PIC, IDT).
+  - `src/timer.rs` : timer PIT (100 Hz), PIC et IDT (interruptions 32 et 33).
 - `src/main.rs` (racine) : lanceur qui démarre QEMU.
 - `build.rs` : crée l'image disque amorçable avec le crate `bootloader`.

@@ -84,10 +84,13 @@ pub fn init(serial: &mut impl Write) {
     // unsafe : lire un registre du processeur ne modifie rien en mémoire.
     unsafe { asm!("mov {0:x}, cs", out(reg) cs, options(nomem, nostack, preserves_flags)) };
 
-    // 3. Interruption 32 (IRQ0) = le timer. Les autres restent vides.
-    let handler: extern "x86-interrupt" fn(x86_64::structures::idt::InterruptStackFrame) =
-        timer_interrupt;
-    idt[32] = IdtEntry::new(handler as usize as u64, cs);
+    // 3. Interruption 32 (IRQ0) = le timer, 33 (IRQ1) = le clavier.
+    //    Les autres entrées restent vides.
+    type Handler = extern "x86-interrupt" fn(x86_64::structures::idt::InterruptStackFrame);
+    let timer_handler: Handler = timer_interrupt;
+    idt[32] = IdtEntry::new(timer_handler as usize as u64, cs);
+    let keyboard_handler: Handler = crate::keyboard::keyboard_interrupt;
+    idt[33] = IdtEntry::new(keyboard_handler as usize as u64, cs);
 
     // 4. On charge l'IDT dans le processeur.
     let pointer = IdtPointer {
@@ -139,8 +142,8 @@ extern "x86-interrupt" fn timer_interrupt(_frame: x86_64::structures::idt::Inter
     unsafe { pic1_cmd.write(0x20) };
 }
 
-/// Programme le PIC : le timer devient l'IRQ0, reliée au numéro 32.
-/// Toutes les autres sources sont masquées (le clavier reste interrogé).
+/// Programme le PIC : le timer devient l'IRQ0 (numéro 32) et le clavier
+/// l'IRQ1 (numéro 33). Toutes les autres sources sont masquées.
 ///
 /// # Safety
 /// Écrit dans les ports d'E/S du PIC ; à appeler une seule fois, avec les
@@ -175,7 +178,7 @@ unsafe fn remap_pic() {
         wait.write(0);
 
         // Masques : 0 = autorisée, 1 = masquée.
-        pic1_data.write(0xFE); // seul IRQ0 (timer) est autorisée
+        pic1_data.write(0xFC); // IRQ0 (timer) et IRQ1 (clavier) autorisées
         pic2_data.write(0xFF); // toutes les IRQ du PIC2 sont masquées
     }
 }
